@@ -95,6 +95,9 @@ async def chat(request: ChatRequest):
             result = await get_recent_commits()
         elif tool_name == "get_recent_pull_request":
             result = await get_recent_pull_request()
+        elif tool_name == "get_pull_request_details":
+            pr_number = tool_call.function.arguments.get("pr_number")
+            result = await get_pull_request_details(pr_number)
         else:
             return {"error": f"Unknown tool: {tool_name}"}
 
@@ -176,10 +179,7 @@ async def get_recent_pull_request():
 async def github_pull_requests():
     return await get_recent_pull_request()
 
-tool_registry = {
-    "get_recent_commits": get_recent_commits,
-    "get_recent_pull_request": get_recent_pull_request
-}
+
 
 async def get_pull_request_details(pr_number:int):
     url = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/pulls/{pr_number}"
@@ -201,6 +201,12 @@ async def get_pull_request_details(pr_number:int):
             "draft": pr_details["draft"],
             "description": pr_details["body"],
         }
+
+tool_registry = {
+    "get_recent_commits": get_recent_commits,
+    "get_recent_pull_request": get_recent_pull_request,
+    "get_pull_request_details": get_pull_request_details
+}
 
 # this api gets the data for a specific pull request by its number
 @app.get("/github/pull_requests/{pr_number}")
